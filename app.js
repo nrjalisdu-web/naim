@@ -125,6 +125,7 @@ if ($('#geoGrid')) {
     return last.item[CHILD[last.level]] || [];
   }
   function render() {
+    $('#geoInfo').innerHTML = '';
     const level = path.length;
     const q = search.value.trim().toLowerCase();
     const list = currentList().filter(it => !q || it.n.includes(q) || it.e.toLowerCase().includes(q));
@@ -146,13 +147,44 @@ if ($('#geoGrid')) {
       </button>`;
     }).join('') : '<p class="blog-empty">কিছু পাওয়া যায়নি।</p>';
     $$('.geo-card', grid).forEach(card => card.addEventListener('click', () => {
-      if (level >= 3) return;
-      path.push({ level, item: list[+card.dataset.i] });
+      const item = list[+card.dataset.i];
+      if (level >= 3) { showUnionInfo(item); return; }
+      path.push({ level, item });
       search.value = ''; render();
       grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
   }
   search.addEventListener('input', render);
+
+  function showUnionInfo(un) {
+    const [div, dist, up] = path.map(p => p.item);
+    const site = un.url ? `https://${un.url}` : null;
+    const q = encodeURIComponent(`${un.n} ইউনিয়ন পরিষদ ${up.n} ফোন নম্বর`);
+    $('#geoInfo').innerHTML = `
+    <article class="union-info">
+      <button class="union-close" type="button" aria-label="বন্ধ করুন">✕</button>
+      <p class="eyebrow">ইউনিয়ন পরিষদ</p>
+      <h3>${esc(un.n)} ইউনিয়ন</h3>
+      <p class="union-path">${esc(div.n)} বিভাগ › ${esc(dist.n)} জেলা › ${esc(up.n)} উপজেলা › ${esc(un.n)} ইউনিয়ন</p>
+      <div class="union-actions">
+        ${site ? `<a class="btn btn-primary" href="${site}" target="_blank" rel="noopener">🌐 ইউনিয়ন পরিষদের অফিসিয়াল ওয়েবসাইট</a>` : ''}
+        <a class="btn btn-ghost" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">📞 পরিষদের ফোন নম্বর খুঁজুন</a>
+        ${up.url ? `<a class="btn btn-ghost" href="https://${up.url}" target="_blank" rel="noopener">🏛️ ${esc(up.n)} উপজেলা প্রশাসন</a>` : ''}
+      </div>
+      <p class="union-note">চেয়ারম্যান, সচিব ও সদস্যদের নাম-মোবাইল নম্বর, নোটিশ আর সেবার তথ্য অফিসিয়াল ওয়েবসাইটেই পাবেন। জন্ম নিবন্ধন, নাগরিক সনদ, ওয়ারিশ সনদসহ বেশিরভাগ সেবা ইউনিয়ন পরিষদ থেকেই দেওয়া হয়।</p>
+      <h4>জরুরি হেল্পলাইন</h4>
+      <div class="union-helplines">
+        <a href="tel:999"><strong>৯৯৯</strong><span>পুলিশ · ফায়ার · অ্যাম্বুলেন্স</span></a>
+        <a href="tel:333"><strong>৩৩৩</strong><span>সরকারি তথ্য ও সেবা</span></a>
+        <a href="tel:16263"><strong>১৬২৬৩</strong><span>স্বাস্থ্য বাতায়ন</span></a>
+        <a href="tel:109"><strong>১০৯</strong><span>নারী ও শিশু হেল্পলাইন</span></a>
+        <a href="tel:1098"><strong>১০৯৮</strong><span>শিশু হেল্পলাইন</span></a>
+        <a href="tel:1090"><strong>১০৯০</strong><span>দুর্যোগের আগাম বার্তা</span></a>
+      </div>
+    </article>`;
+    $('.union-close').addEventListener('click', () => $('#geoInfo').innerHTML = '');
+    $('#geoInfo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 }
 
 /* ---------- BACKGROUND MUSIC (YouTube) ----------
