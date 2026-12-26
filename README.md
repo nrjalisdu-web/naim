@@ -28,3 +28,13 @@ Plain HTML/CSS/JS — কোনো build step নেই, তাই Vercel-এ �
 - প্রাথমিক শিক্ষা অধিদপ্তর (DPE), IPEMIS, myGov-সহ সরকারি সেবার লিংক
 - বাংলাদেশ এক্সপ্লোরার: ৮ বিভাগের ৬৪ জেলা খোঁজা যায়
 - মোবাইল, ট্যাবলেট ও পিসি — সব স্ক্রিনের জন্য responsive
+
+## v2 আপডেট (২৬ ডিসেম্বর ২০২৬)
+- **বাগ ফিক্স:** ছবির lightbox-এর গাঢ় আবরণ পুরো পেজ ঢেকে রাখত, ✕ চাপলেও যেত না — ঠিক করা হয়েছে।
+- **আলাদা পেজ:** `index.html` (হোম), `bangladesh.html` (বাংলাদেশের তথ্য),
+  `links.html` (সরকারি সেবা ও সোশ্যাল লিংক), `blog.html` (ব্লগ)।
+- **Favicon:** `favicon.svg` + `favicon-32.png` + `apple-touch-icon.png`।
+- **Background গান:** YouTube গান পেজে ঢুকলেই বাজবে, নিচে-বামে ON/OFF switch।
+  ব্রাউজার শব্দসহ autoplay আটকালে প্রথম ট্যাপ/ক্লিকেই শুরু হবে। পছন্দ মনে থাকে।
+  গান বদলাতে `app.js`-এ `VIDEO_ID` বদলান।
+- Vercel-এ আগের মতোই: Framework **Other**, build command ফাঁকা।

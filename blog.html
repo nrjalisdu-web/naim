@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ব্লগ — GM Naimur Rahman</title>
+<meta name="description" content="শিক্ষা, দর্শন আর শ্রেণিকক্ষের ভাবনা নিয়ে GM Naimur Rahman-এর লেখা।">
+<meta property="og:title" content="ব্লগ — GM Naimur Rahman">
+<meta property="og:description" content="শিক্ষা, দর্শন আর শ্রেণিকক্ষের ভাবনা নিয়ে GM Naimur Rahman-এর লেখা।">
+<meta property="og:image" content="photos/hero.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="GM Naimur Rahman">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M32 10c-6-4-14-5-22-4v40c8-1 16 0 22 4 6-4 14-5 22-4V6c-8-1-16 0-22 4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 10v40" stroke="currentColor" stroke-width="3.5"/><path d="M32 22c3-6 9-9 15-9-1 7-5 12-15 13-10-1-14-6-15-13 6 0 12 3 15 9z" fill="currentColor" opacity=".85"/></svg>
+    </span>
+    <span class="brand-text"><strong>GM Naimur Rahman</strong><small>ভবিষ্যৎ প্রাথমিক শিক্ষক</small></span>
+  </a>
+  <button class="nav-toggle" id="navToggle" aria-label="মেনু" aria-expanded="false">☰</button>
+  <nav class="nav-links" id="navLinks">
+    <a href="index.html">হোম</a>
+    <a href="index.html#story">আমার গল্প</a>
+    <a href="index.html#education">শিক্ষা</a>
+    <a href="index.html#philosophy">দর্শন</a>
+    <a href="index.html#gallery">ছবি</a>
+    <a href="blog.html" class="active">ব্লগ</a>
+    <a href="links.html">🔗 লিংক</a>
+    <a href="bangladesh.html" class="nav-cta">🇧🇩 বাংলাদেশ</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="page-hero reveal">
+    <p class="eyebrow">✍️ ব্লগ</p>
+    <h1>আমার লেখালেখি</h1>
+    <p>শিক্ষা, দর্শন আর শ্রেণিকক্ষের ভাবনা নিয়ে টুকিটাকি লেখা — আলাদা পেজে।</p>
+  </section>
+
+<!-- BLOG -->
+  <section id="blog" class="section">
+    <div class="section-head reveal"><p class="eyebrow">ব্লগ</p><h2>আমার লেখালেখি</h2>
+    <p class="section-sub">শিক্ষা, দর্শন আর শ্রেণিকক্ষের ভাবনা নিয়ে টুকিটাকি লেখা। নতুন লেখা যোগ করতে নিচের বোতামে চাপ দিন।</p></div>
+    <div class="blog-tools reveal">
+      <button class="btn btn-primary" id="newPostBtn" type="button">✍️ নতুন লেখা লিখুন</button>
+      <button class="btn btn-ghost" id="exportBtn" type="button">⬇️ লেখাগুলো ব্যাকআপ নিন</button>
+      <label class="btn btn-ghost file-btn">⬆️ ব্যাকআপ ফিরিয়ে আনুন<input type="file" id="importInput" accept="application/json" hidden></label>
+    </div>
+    <form class="blog-editor" id="blogEditor" hidden>
+      <input type="text" id="postTitle" placeholder="লেখার শিরোনাম" required maxlength="140">
+      <input type="text" id="postTag" placeholder="বিষয় (যেমন: শিক্ষা, দর্শন, জীবন)" maxlength="40">
+      <textarea id="postBody" rows="7" placeholder="আপনার লেখা এখানে লিখুন…" required></textarea>
+      <div class="editor-actions">
+        <button class="btn btn-primary" type="submit">প্রকাশ করুন</button>
+        <button class="btn btn-ghost" type="button" id="cancelPostBtn">বাতিল</button>
+      </div>
+      <p class="editor-note">লেখা এই ব্রাউজারেই সংরক্ষিত থাকে। অন্য ডিভাইসে নিতে উপরের “ব্যাকআপ নিন” ব্যবহার করুন।</p>
+    </form>
+    <div class="blog-grid" id="blogGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <p>© <span id="year"></span> GM Naimur Rahman · সিরাজপুর, শ্যামনগর, সাতক্ষীরা</p>
+  <p class="footer-sub">তিন প্রজন্মের শিক্ষক পরিবারের চতুর্থ প্রজন্মের পথচলা</p>
+  <p><a href="https://www.facebook.com/share/1AC8uHfpqB/" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/gmnr.15/" target="_blank" rel="noopener">Instagram (@gmnr.15)</a> · <a href="bangladesh.html">🇧🇩 বাংলাদেশ</a> · <a href="links.html">🔗 সব লিংক</a></p>
+</footer>
+
+<button class="music-switch" id="musicSwitch" type="button" aria-pressed="true" title="পেছনের গান চালু/বন্ধ করুন">
+  <span class="music-icon" aria-hidden="true">🎵</span>
+  <span class="music-label">গান</span>
+  <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+</button>
+<div id="ytPlayer" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
