@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>অ্যাডমিন — GM Naimur Rahman</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>
+.admin-wrap{max-width:760px;margin:auto;padding:clamp(2rem,6vw,4rem) 1rem}
+.admin-card{background:var(--card);border-radius:26px;padding:clamp(1.5rem,4vw,2.4rem);box-shadow:var(--shadow)}
+.admin-card h1{font-size:1.7rem;margin-bottom:.4rem}
+.admin-card p.sub{color:var(--muted);margin-bottom:1.4rem}
+.admin-card form{display:grid;gap:.85rem}
+.admin-card input,.admin-card textarea{font-family:inherit;font-size:1rem;padding:.85rem 1rem;border:2px solid rgba(6,95,70,.2);border-radius:14px;width:100%}
+.admin-card input:focus,.admin-card textarea:focus{outline:none;border-color:var(--green2)}
+.err{color:#b91c1c;font-weight:600;min-height:1.4em}
+.admin-tools{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.2rem 0}
+.post-row{display:flex;justify-content:space-between;gap:1rem;align-items:center;background:#f6fbf7;border:1px solid rgba(6,95,70,.12);border-radius:16px;padding:.9rem 1.1rem;margin-bottom:.7rem}
+.post-row small{color:var(--muted);display:block}
+.post-row .acts{display:flex;gap:.45rem;flex:0 0 auto}
+.mini{border:0;border-radius:999px;padding:.42rem .95rem;font-family:inherit;font-weight:600;cursor:pointer;background:#ecfdf5;color:var(--green)}
+.mini.danger{background:#fee2e2;color:#b91c1c}
+.note{color:var(--muted);font-size:.9rem;margin-top:1.1rem;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
+<main class="admin-wrap">
+  <div class="admin-card">
+    <p class="eyebrow">🔐 অ্যাডমিন প্যানেল</p>
+    <h1 id="adminTitle">লগইন করুন</h1>
+    <p class="sub" id="adminSub">ব্লগে লেখা প্রকাশ করতে পাসওয়ার্ড দিন।</p>
+
+    <form id="authForm">
+      <input type="password" id="pw1" placeholder="পাসওয়ার্ড" autocomplete="current-password" required>
+      <input type="password" id="pw2" placeholder="পাসওয়ার্ড আবার লিখুন" autocomplete="new-password" hidden>
+      <p class="err" id="authErr"></p>
+      <button class="btn btn-primary" type="submit" id="authBtn">ঢুকুন</button>
+    </form>
+
+    <section id="panel" hidden>
+      <form id="postForm">
+        <input type="text" id="postTitle" placeholder="লেখার শিরোনাম" required maxlength="140">
+        <input type="text" id="postTag" placeholder="বিষয় (শিক্ষা, দর্শন, জীবন…)" maxlength="40">
+        <textarea id="postBody" rows="9" placeholder="আপনার লেখা এখানে লিখুন…" required></textarea>
+        <div class="editor-actions">
+          <button class="btn btn-primary" type="submit" id="publishBtn">ব্লগে প্রকাশ করুন</button>
+          <button class="btn btn-ghost" type="button" id="cancelEdit" hidden>সম্পাদনা বাতিল</button>
+        </div>
+      </form>
+
+      <div class="admin-tools">
+        <a class="btn btn-ghost" href="../../blog.html">👀 ব্লগ দেখুন</a>
+        <button class="btn btn-ghost" type="button" id="exportBtn">⬇️ ব্যাকআপ নিন</button>
+        <label class="btn btn-ghost file-btn">⬆️ ব্যাকআপ ফিরিয়ে আনুন<input type="file" id="importInput" accept="application/json" hidden></label>
+        <button class="btn btn-ghost" type="button" id="changePw">পাসওয়ার্ড বদলান</button>
+        <button class="btn btn-ghost" type="button" id="logoutBtn">লগআউট</button>
+      </div>
+
+      <h2 style="margin-bottom:.9rem">প্রকাশিত লেখা</h2>
+      <div id="postList"></div>
+      <p class="note">মনে রাখবেন: এই সাইটটা static, তাই পাসওয়ার্ড আর লেখা এই ব্রাউজারেই থাকে। অন্য ডিভাইসে লেখা দেখাতে হলে ব্যাকআপ ফাইলটা সেখানে ফিরিয়ে আনতে হবে। সবার জন্য স্থায়ী ব্লগ চাইলে পরে ছোট একটা backend (যেমন Supabase) যোগ করা যাবে।</p>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const HASH_KEY = 'naimur-admin-hash', SESSION_KEY = 'naimur-admin-session', BLOG_KEY = 'naimur-blog-posts';
+const seed = [{ title:'কেন আমি প্রাথমিক বিদ্যালয়ের শিক্ষক হতে চাই', tag:'শিক্ষা',
+  body:'বাবার স্কুলের বেঞ্চে বসেই আমার পড়াশোনার শুরু। দাদা ছিলেন প্রধান শিক্ষক, বড় চাচা ছিলেন প্রধান শিক্ষক, বাবা এখনো আছেন।\n\nঢাকা বিশ্ববিদ্যালয়ে দর্শন পড়তে গিয়ে প্লেটোর কথা বারবার মনে হয়েছে — তিনি তাঁর পরিবারের জগৎটাকে ভেতর থেকে জানতেন বলেই Republic লিখতে পেরেছিলেন। আমিও প্রাথমিক শিক্ষার জগৎটাকে ভেতর থেকে জানি। সেই জানাটুকু দিয়েই গড়ে তুলতে চাই এমন শিক্ষার্থী, যারা জীবনে সত্যিই ভালো কিছু করবে।',
+  date:'2026-12-26T00:00:00.000Z' }];
+let posts = (() => { try { const p = JSON.parse(localStorage.getItem(BLOG_KEY)); return Array.isArray(p) && p.length ? p : [...seed]; } catch { return [...seed]; } })();
+let editing = -1;
+
+async function hash(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nrjalis:' + text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const save = () => localStorage.setItem(BLOG_KEY, JSON.stringify(posts));
+
+function showPanel() {
+  $('#authForm').hidden = true; $('#panel').hidden = false;
+  $('#adminTitle').textContent = 'ব্লগে লিখুন';
+  $('#adminSub').textContent = 'লেখা প্রকাশ করলেই ব্লগ পেজে দেখা যাবে।';
+  renderList();
+}
+function setupAuth() {
+  const hasPw = !!localStorage.getItem(HASH_KEY);
+  if (!hasPw) {
+    $('#adminTitle').textContent = 'প্রথমবার পাসওয়ার্ড সেট করুন';
+    $('#adminSub').textContent = 'এই পাসওয়ার্ড দিয়েই এরপর থেকে অ্যাডমিন প্যানেলে ঢুকবেন। মনে রাখার মতো কিছু দিন।';
+    $('#pw2').hidden = false; $('#authBtn').textContent = 'পাসওয়ার্ড সেট করে ঢুকুন';
+  }
+  if (sessionStorage.getItem(SESSION_KEY) === '1' && hasPw) showPanel();
+}
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#pw1').value, err = $('#authErr'); err.textContent = '';
+  const stored = localStorage.getItem(HASH_KEY);
+  if (!stored) {
+    if (pw.length < 6) { err.textContent = 'পাসওয়ার্ড অন্তত ৬ অক্ষরের দিন।'; return; }
+    if (pw !== $('#pw2').value) { err.textContent = 'দুইবারের পাসওয়ার্ড মেলেনি।'; return; }
+    localStorage.setItem(HASH_KEY, await hash(pw));
+  } else if (await hash(pw) !== stored) {
+    err.textContent = 'পাসওয়ার্ড ভুল হয়েছে। আবার চেষ্টা করুন।'; return;
+  }
+  sessionStorage.setItem(SESSION_KEY, '1');
+  showPanel();
+});
+
+function renderList() {
+  $('#postList').innerHTML = posts.length ? posts.map((p, i) => `
+    <div class="post-row">
+      <div><strong>${esc(p.title)}</strong>
+      <small>${esc(p.tag || 'লেখা')} · ${new Date(p.date).toLocaleDateString('bn-BD', { day:'numeric', month:'long', year:'numeric' })}</small></div>
+      <div class="acts">
+        <button class="mini" data-edit="${i}" type="button">সম্পাদনা</button>
+        <button class="mini danger" data-del="${i}" type="button">মুছুন</button>
+      </div>
+    </div>`).join('') : '<p class="blog-empty">এখনো কোনো লেখা নেই।</p>';
+  document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    editing = +b.dataset.edit; const p = posts[editing];
+    $('#postTitle').value = p.title; $('#postTag').value = p.tag || ''; $('#postBody').value = p.body;
+    $('#publishBtn').textContent = 'পরিবর্তন সংরক্ষণ করুন'; $('#cancelEdit').hidden = false;
+    $('#postTitle').focus(); scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+    if (confirm('এই লেখাটা মুছে ফেলবেন?')) { posts.splice(+b.dataset.del, 1); save(); renderList(); }
+  }));
+}
+$('#cancelEdit').addEventListener('click', () => {
+  editing = -1; $('#postForm').reset();
+  $('#publishBtn').textContent = 'ব্লগে প্রকাশ করুন'; $('#cancelEdit').hidden = true;
+});
+$('#postForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const data = { title: $('#postTitle').value.trim(), tag: $('#postTag').value.trim(),
+                 body: $('#postBody').value.trim(), date: new Date().toISOString() };
+  if (editing >= 0) { data.date = posts[editing].date; posts[editing] = data; }
+  else posts.unshift(data);
+  save(); editing = -1; e.target.reset();
+  $('#publishBtn').textContent = 'ব্লগে প্রকাশ করুন'; $('#cancelEdit').hidden = true;
+  renderList(); alert('প্রকাশ হয়েছে ✅ ব্লগ পেজে গিয়ে দেখুন।');
+});
+$('#exportBtn').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(posts, null, 2)], { type: 'application/json' }));
+  a.download = 'naimur-blog-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+});
+$('#importInput').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw 0;
+    posts = data; save(); renderList(); alert('ব্যাকআপ ফিরিয়ে আনা হয়েছে ✅');
+  } catch { alert('ফাইলটা পড়া যায়নি।'); }
+  e.target.value = '';
+});
+$('#changePw').addEventListener('click', async () => {
+  const pw = prompt('নতুন পাসওয়ার্ড দিন (অন্তত ৬ অক্ষর):');
+  if (!pw) return;
+  if (pw.length < 6) { alert('পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।'); return; }
+  localStorage.setItem(HASH_KEY, await hash(pw));
+  alert('পাসওয়ার্ড বদলে গেছে ✅');
+});
+$('#logoutBtn').addEventListener('click', () => {
+  sessionStorage.removeItem(SESSION_KEY); location.reload();
+});
+setupAuth();
+</script>
+</body>
+</html>

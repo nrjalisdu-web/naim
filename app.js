@@ -77,106 +77,82 @@ lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightb
 addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 }
 
-/* ---------- BLOG (browser storage + backup) ---------- */
-if ($('#blogGrid')) {
-const KEY = 'naimur-blog-posts';
-const seed = [{
+/* ---------- BLOG (public, read-only; writing happens in /admin/nrjalis) ---------- */
+const BLOG_KEY = 'naimur-blog-posts';
+const seedPosts = [{
   title: 'কেন আমি প্রাথমিক বিদ্যালয়ের শিক্ষক হতে চাই',
   tag: 'শিক্ষা',
-  body: 'আমার দাদা ছিলেন প্রধান শিক্ষক, বড় চাচা ছিলেন প্রধান শিক্ষক, বাবা প্রধান শিক্ষক। বাবার স্কুলের বেঞ্চে বসেই আমার পড়াশোনার শুরু।\n\nঢাকা বিশ্ববিদ্যালয়ে দর্শন পড়তে গিয়ে প্লেটোর কথা ভেবেছি — তিনি তাঁর পরিবারের জগৎটাকে ভেতর থেকে জানতেন বলেই Republic লিখতে পেরেছিলেন। আমিও প্রাথমিক শিক্ষার জগৎটাকে ভেতর থেকে জানি। সেই জানা দিয়েই আমি গড়ে তুলতে চাই এমন শিক্ষার্থী, যারা জীবনে সত্যিই ভালো কিছু করবে।',
-  date: new Date().toISOString()
+  body: 'বাবার স্কুলের বেঞ্চে বসেই আমার পড়াশোনার শুরু। দাদা ছিলেন প্রধান শিক্ষক, বড় চাচা ছিলেন প্রধান শিক্ষক, বাবা এখনো আছেন।\n\nঢাকা বিশ্ববিদ্যালয়ে দর্শন পড়তে গিয়ে প্লেটোর কথা বারবার মনে হয়েছে — তিনি তাঁর পরিবারের জগৎটাকে ভেতর থেকে জানতেন বলেই Republic লিখতে পেরেছিলেন। আমিও প্রাথমিক শিক্ষার জগৎটাকে ভেতর থেকে জানি। সেই জানাটুকু দিয়েই গড়ে তুলতে চাই এমন শিক্ষার্থী, যারা জীবনে সত্যিই ভালো কিছু করবে।',
+  date: '2026-12-26T00:00:00.000Z'
 }];
-const loadPosts = () => { try { return JSON.parse(localStorage.getItem(KEY)) || seed; } catch { return seed; } };
-const savePosts = p => localStorage.setItem(KEY, JSON.stringify(p));
-let posts = loadPosts();
-
-function renderPosts() {
-  const grid = $('#blogGrid');
-  if (!posts.length) { grid.innerHTML = '<p class="blog-empty">এখনো কোনো লেখা নেই। “নতুন লেখা লিখুন” দিয়ে শুরু করুন ✍️</p>'; return; }
-  grid.innerHTML = posts.map((p, i) => `
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function loadPosts() {
+  try { const p = JSON.parse(localStorage.getItem(BLOG_KEY)); return Array.isArray(p) && p.length ? p : seedPosts; }
+  catch { return seedPosts; }
+}
+if ($('#blogGrid')) {
+  const posts = loadPosts();
+  $('#blogGrid').innerHTML = posts.length ? posts.map(p => `
     <article class="post-card">
       <div class="post-meta"><span class="post-tag">${esc(p.tag || 'লেখা')}</span>
       <time>${new Date(p.date).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' })}</time></div>
       <h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
-      <button class="post-delete" data-del="${i}" type="button">মুছে ফেলুন</button>
-    </article>`).join('');
-  $$('[data-del]', grid).forEach(b => b.addEventListener('click', () => {
-    if (confirm('এই লেখাটা মুছে ফেলবেন?')) { posts.splice(+b.dataset.del, 1); savePosts(posts); renderPosts(); }
-  }));
-}
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-renderPosts();
-
-const editor = $('#blogEditor');
-$('#newPostBtn').addEventListener('click', () => { editor.hidden = false; $('#postTitle').focus(); editor.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-$('#cancelPostBtn').addEventListener('click', () => { editor.hidden = true; editor.reset(); });
-editor.addEventListener('submit', e => {
-  e.preventDefault();
-  posts.unshift({ title: $('#postTitle').value.trim(), tag: $('#postTag').value.trim(), body: $('#postBody').value.trim(), date: new Date().toISOString() });
-  savePosts(posts); renderPosts(); editor.reset(); editor.hidden = true;
-  $('#blogGrid').scrollIntoView({ behavior: 'smooth' });
-});
-$('#exportBtn').addEventListener('click', () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(posts, null, 2)], { type: 'application/json' }));
-  a.download = 'naimur-blog-backup.json'; a.click(); URL.revokeObjectURL(a.href);
-});
-$('#importInput').addEventListener('change', async e => {
-  const file = e.target.files[0]; if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (!Array.isArray(data)) throw 0;
-    posts = data; savePosts(posts); renderPosts(); alert('ব্যাকআপ ফিরিয়ে আনা হয়েছে ✅');
-  } catch { alert('ফাইলটা পড়া যায়নি। সঠিক ব্যাকআপ ফাইল দিন।'); }
-  e.target.value = '';
-});
-
-}
-
-/* ---------- BANGLADESH EXPLORER: 8 divisions, 64 districts ---------- */
-const DIVISIONS = {
-  'ঢাকা': [['ঢাকা','Dhaka'],['ফরিদপুর','Faridpur'],['গাজীপুর','Gazipur'],['গোপালগঞ্জ','Gopalganj'],['কিশোরগঞ্জ','Kishoreganj'],['মাদারীপুর','Madaripur'],['মানিকগঞ্জ','Manikganj'],['মুন্সীগঞ্জ','Munshiganj'],['নারায়ণগঞ্জ','Narayanganj'],['নরসিংদী','Narsingdi'],['রাজবাড়ী','Rajbari'],['শরীয়তপুর','Shariatpur'],['টাঙ্গাইল','Tangail']],
-  'চট্টগ্রাম': [['বান্দরবান','Bandarban'],['ব্রাহ্মণবাড়িয়া','Brahmanbaria'],['চাঁদপুর','Chandpur'],['চট্টগ্রাম','Chattogram'],['কুমিল্লা','Cumilla'],['কক্সবাজার',"Cox's Bazar"],['ফেনী','Feni'],['খাগড়াছড়ি','Khagrachhari'],['লক্ষ্মীপুর','Lakshmipur'],['নোয়াখালী','Noakhali'],['রাঙ্গামাটি','Rangamati']],
-  'খুলনা': [['বাগেরহাট','Bagerhat'],['চুয়াডাঙ্গা','Chuadanga'],['যশোর','Jashore'],['ঝিনাইদহ','Jhenaidah'],['খুলনা','Khulna'],['কুষ্টিয়া','Kushtia'],['মাগুরা','Magura'],['মেহেরপুর','Meherpur'],['নড়াইল','Narail'],['সাতক্ষীরা','Satkhira']],
-  'রাজশাহী': [['বগুড়া','Bogura'],['জয়পুরহাট','Joypurhat'],['নওগাঁ','Naogaon'],['নাটোর','Natore'],['চাঁপাইনবাবগঞ্জ','Chapainawabganj'],['পাবনা','Pabna'],['রাজশাহী','Rajshahi'],['সিরাজগঞ্জ','Sirajganj']],
-  'বরিশাল': [['বরগুনা','Barguna'],['বরিশাল','Barishal'],['ভোলা','Bhola'],['ঝালকাঠি','Jhalokati'],['পটুয়াখালী','Patuakhali'],['পিরোজপুর','Pirojpur']],
-  'সিলেট': [['হবিগঞ্জ','Habiganj'],['মৌলভীবাজার','Moulvibazar'],['সুনামগঞ্জ','Sunamganj'],['সিলেট','Sylhet']],
-  'রংপুর': [['দিনাজপুর','Dinajpur'],['গাইবান্ধা','Gaibandha'],['কুড়িগ্রাম','Kurigram'],['লালমনিরহাট','Lalmonirhat'],['নীলফামারী','Nilphamari'],['পঞ্চগড়','Panchagarh'],['রংপুর','Rangpur'],['ঠাকুরগাঁও','Thakurgaon']],
-  'ময়মনসিংহ': [['জামালপুর','Jamalpur'],['ময়মনসিংহ','Mymensingh'],['নেত্রকোণা','Netrokona'],['শেরপুর','Sherpur']]
-};
-if ($('#districtGrid')) {
-const districts = Object.entries(DIVISIONS).flatMap(([div, list]) => list.map(([bnName, en]) => ({ bnName, en, div })));
-let activeDivision = 'সব';
-
-const chipsBox = $('#divisionChips');
-['সব', ...Object.keys(DIVISIONS)].forEach(div => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'chip' + (div === 'সব' ? ' active' : '');
-  b.textContent = div === 'সব' ? 'সব বিভাগ (৬৪ জেলা)' : `${div} বিভাগ`;
-  b.addEventListener('click', () => {
-    activeDivision = div;
-    $$('.chip', chipsBox).forEach(c => c.classList.toggle('active', c === b));
-    renderDistricts();
-  });
-  chipsBox.appendChild(b);
-});
-
-function renderDistricts() {
-  const q = $('#districtSearch').value.trim().toLowerCase();
-  const list = districts.filter(d =>
-    (activeDivision === 'সব' || d.div === activeDivision) &&
-    (!q || d.bnName.includes(q) || d.en.toLowerCase().includes(q)));
-  $('#districtGrid').innerHTML = list.length ? list.map(d => `
-    <article class="district-card${d.en === 'Satkhira' ? ' mine' : ''}">
-      <h3>${d.bnName}${d.en === 'Satkhira' ? ' ⭐' : ''}</h3>
-      <p class="en">${d.en} District</p>
-      <span class="div">${d.div} বিভাগ</span><br>
-      <a href="https://www.bangladesh.gov.bd" target="_blank" rel="noopener">অফিসিয়াল তথ্য বাতায়ন →</a>
     </article>`).join('')
-    : '<p class="blog-empty">কোনো জেলা পাওয়া যায়নি। অন্য নামে খুঁজুন।</p>';
+    : '<p class="blog-empty">এখনো কোনো লেখা প্রকাশ হয়নি।</p>';
 }
-$('#districtSearch').addEventListener('input', renderDistricts);
-renderDistricts();
+
+/* ---------- BANGLADESH: বিভাগ → জেলা → উপজেলা → ইউনিয়ন ---------- */
+if ($('#geoGrid')) {
+  const grid = $('#geoGrid'), crumbs = $('#crumbs'), status = $('#geoStatus'), search = $('#geoSearch');
+  const LEVELS = ['বিভাগ', 'জেলা', 'উপজেলা', 'ইউনিয়ন'];
+  const CHILD = ['districts', 'upazilas', 'unions', null];
+  let data = null, path = [];   // path: [{level, item}]
+
+  const infoBtn = $('#schoolInfoBtn'), info = $('#schoolInfo');
+  infoBtn.addEventListener('click', () => {
+    const open = info.hidden;
+    info.hidden = !open;
+    infoBtn.setAttribute('aria-expanded', String(open));
+    if (open) $$('[data-count]', info).forEach(count);
+  });
+
+  fetch('bd-data.json').then(r => r.json()).then(d => { data = d; render(); })
+    .catch(() => status.textContent = 'তথ্য লোড করা যায়নি। পেজটা আবার লোড করুন।');
+
+  function currentList() {
+    if (!path.length) return data;
+    const last = path[path.length - 1];
+    return last.item[CHILD[last.level]] || [];
+  }
+  function render() {
+    const level = path.length;
+    const q = search.value.trim().toLowerCase();
+    const list = currentList().filter(it => !q || it.n.includes(q) || it.e.toLowerCase().includes(q));
+    crumbs.innerHTML =
+      `<button type="button" data-crumb="-1" class="${level === 0 ? 'on' : ''}">🇧🇩 বাংলাদেশ</button>` +
+      path.map((p, i) => `<span>›</span><button type="button" data-crumb="${i}" class="${i === path.length - 1 ? 'on' : ''}">${esc(p.item.n)} ${LEVELS[p.level]}</button>`).join('');
+    $$('[data-crumb]', crumbs).forEach(b => b.addEventListener('click', () => {
+      path = path.slice(0, +b.dataset.crumb + 1); search.value = ''; render();
+    }));
+    const mine = ['খুলনা', 'সাতক্ষীরা', 'শ্যামনগর', 'ভুরুলিয়া'];
+    status.textContent = `${LEVELS[level]} বাছুন — মোট ${bn(list.length)}টি` +
+      (level < 3 ? ` · ${LEVELS[level]}তে চাপ দিলে ${LEVELS[level + 1]} দেখাবে` : ' · এটাই শেষ ধাপ');
+    grid.innerHTML = list.length ? list.map((it, i) => {
+      const kids = CHILD[level] ? (it[CHILD[level]] || []).length : 0;
+      return `<button type="button" class="geo-card${it.n === mine[level] ? ' mine' : ''}" data-i="${i}">
+        <strong>${esc(it.n)}${it.n === mine[level] ? ' ⭐' : ''}</strong>
+        <span>${esc(it.e)}</span>
+        ${kids ? `<small>${bn(kids)}টি ${LEVELS[level + 1]} ›</small>` : '<small>ইউনিয়ন</small>'}
+      </button>`;
+    }).join('') : '<p class="blog-empty">কিছু পাওয়া যায়নি।</p>';
+    $$('.geo-card', grid).forEach(card => card.addEventListener('click', () => {
+      if (level >= 3) return;
+      path.push({ level, item: list[+card.dataset.i] });
+      search.value = ''; render();
+      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  }
+  search.addEventListener('input', render);
 }
 
 /* ---------- BACKGROUND MUSIC (YouTube) ----------

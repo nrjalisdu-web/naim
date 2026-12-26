@@ -49,17 +49,30 @@
 
 <!-- BANGLADESH EXPLORER -->
   <section id="bangladesh" class="section bangladesh">
-    <div class="section-head reveal"><p class="eyebrow">🇧🇩 বাংলাদেশ</p><h2>বাংলাদেশ এক্সপ্লোরার</h2>
-    <p class="section-sub">৮টি বিভাগ, ৬৪টি জেলা — খুঁজুন আপনার জেলা, তারপর অফিসিয়াল তথ্য বাতায়নে যান। উপজেলা, ইউনিয়ন ও গ্রামের বিস্তারিত তথ্য প্রতিটি জেলার অফিসিয়াল পোর্টালেই রয়েছে।</p></div>
-    <div class="bd-tools reveal">
-      <input type="search" id="districtSearch" placeholder="🔎 জেলার নাম খুঁজুন — যেমন: সাতক্ষীরা / Satkhira">
-      <div class="division-chips" id="divisionChips"></div>
+    <div class="section-head reveal"><p class="eyebrow">🇧🇩 বাংলাদেশ</p><h2>বিভাগ থেকে ইউনিয়ন</h2>
+    <p class="section-sub">প্রথমে বিভাগ বাছুন, তারপর জেলা, উপজেলা, শেষে ইউনিয়ন — ধাপে ধাপে পুরো বাংলাদেশ।</p></div>
+
+    <button class="btn btn-primary school-info-btn reveal" id="schoolInfoBtn" type="button" aria-expanded="false">🏫 প্রাথমিক বিদ্যালয়ের সমস্ত তথ্য</button>
+    <div class="dpe-stats" id="schoolInfo" hidden>
+      <h3>বাংলাদেশের প্রাথমিক শিক্ষা এক নজরে <small>(IPEMIS, শিক্ষাবর্ষ ২০২৫–২৬)</small></h3>
+      <div class="stats inline-stats">
+        <div class="stat"><strong data-count="65569">0</strong><span>সরকারি প্রাথমিক বিদ্যালয়</span></div>
+        <div class="stat"><strong data-count="372981">0</strong><span>শিক্ষক</span></div>
+        <div class="stat"><strong data-count="10002186">0</strong><span>শিক্ষার্থী</span></div>
+      </div>
+      <p class="source-note">সারা দেশে IPEMIS-এ নিবন্ধিত সব ধরনের প্রাথমিক বিদ্যালয় ১,১২,৪৮৩টি। কোন এলাকায় কোন বিদ্যালয়, তার হালনাগাদ তালিকা অফিসিয়াল সিস্টেমেই পাবেন: <a href="https://ipemis.dpe.gov.bd" target="_blank" rel="noopener">ipemis.dpe.gov.bd</a> · <a href="https://www.dpe.gov.bd" target="_blank" rel="noopener">প্রাথমিক শিক্ষা অধিদপ্তর</a></p>
     </div>
-    <div class="district-grid" id="districtGrid"></div>
-    <p class="bd-note reveal">আমার জেলা <strong>সাতক্ষীরা</strong> হাইলাইট করা আছে। কোন এলাকায় কয়টি প্রাথমিক বিদ্যালয় আছে, তার হালনাগাদ অফিসিয়াল হিসাব পেতে <a href="https://ipemis.dpe.gov.bd" target="_blank" rel="noopener">IPEMIS</a> ব্যবহার করুন।</p>
+
+    <nav class="crumbs reveal" id="crumbs" aria-label="অবস্থান"></nav>
+    <div class="bd-tools reveal">
+      <input type="search" id="geoSearch" placeholder="🔎 এই তালিকায় খুঁজুন…">
+    </div>
+    <p class="geo-status" id="geoStatus">তথ্য লোড হচ্ছে…</p>
+    <div class="geo-grid" id="geoGrid"></div>
+    <p class="bd-note">আমার এলাকা: খুলনা বিভাগ → সাতক্ষীরা জেলা → শ্যামনগর উপজেলা → ভুরুলিয়া ইউনিয়ন ⭐</p>
   </section>
 
-<!-- SERVICES -->
+  <!-- SERVICES -->
   <section id="services" class="section alt">
     <div class="section-head reveal"><p class="eyebrow">সরকারি সেবা</p><h2>প্রাথমিক শিক্ষা অধিদপ্তরের সেবা</h2>
     <p class="section-sub">প্রাথমিক শিক্ষা অধিদপ্তর (DPE) ও সংশ্লিষ্ট সরকারি অনলাইন সেবার অফিসিয়াল লিংক — সব এক জায়গায়।</p></div>

@@ -224,3 +224,25 @@ footer a{color:#fbbf24;font-weight:700}
 .music-switch[aria-pressed="true"] .switch-track{background:linear-gradient(135deg,var(--green),var(--green2))}
 .music-switch[aria-pressed="true"] .switch-thumb{left:23px}
 #ytPlayer{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;right:0}
+
+/* ---------- v3: geo drill-down, hotlines ---------- */
+.school-info-btn{margin-bottom:1.4rem}
+.crumbs{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-bottom:1.1rem}
+.crumbs span{color:var(--muted);font-weight:700}
+.crumbs button{border:2px solid rgba(6,95,70,.25);background:var(--card);color:var(--green);padding:.38rem 1rem;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:600;transition:all .25s}
+.crumbs button:hover{transform:translateY(-2px)}
+.crumbs button.on{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border-color:transparent}
+.geo-status{color:var(--muted);margin-bottom:1rem;font-weight:500}
+.geo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.9rem}
+.geo-card{text-align:left;background:var(--card);border:0;border-radius:18px;padding:1.05rem 1.15rem;box-shadow:0 10px 26px rgba(6,95,70,.08);cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:.15rem;transition:transform .3s;animation:pop .4s ease;color:var(--ink)}
+.geo-card:hover{transform:translateY(-5px)}
+.geo-card strong{font-size:1.14rem}
+.geo-card span{color:var(--muted);font-size:.88rem}
+.geo-card small{margin-top:.45rem;color:var(--green);font-weight:700}
+.geo-card.mine{outline:3px solid var(--gold);background:linear-gradient(160deg,#fffbeb,#ecfdf5)}
+.hotline-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+.hotline-card{background:linear-gradient(155deg,#7f1d1d,#b91c1c);color:#fff;border-radius:var(--radius);padding:1.3rem;display:flex;flex-direction:column;gap:.2rem;box-shadow:0 14px 34px rgba(185,28,28,.25);transition:transform .3s}
+.hotline-card:hover{transform:translateY(-6px) scale(1.02)}
+.hotline-card strong{font-size:2rem;line-height:1.1;font-family:'Playfair Display',serif}
+.hotline-card span{font-weight:700}
+.hotline-card small{color:#fecaca}
